@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>往年今日 · 历史大事</title>
+  <meta name="description" content="查看历史上的今天发生过什么，可任选日期。" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="paper">
+    <header class="hero">
+      <p class="kicker">ON THIS DAY</p>
+      <h1>往年今日</h1>
+      <p class="sub">历史上的今天，都发生过什么</p>
+    </header>
+
+    <main>
+      <section class="date-bar">
+        <button id="prevBtn" class="nav" aria-label="前一天">←</button>
+
+        <div class="date-box">
+          <div class="date-line">
+            <span id="dateText">--</span>
+            <span id="weekText" class="week">--</span>
+            <span id="todayHint" class="hint">--</span>
+          </div>
+          <div class="date-meta">
+            <span id="count"></span>
+          </div>
+        </div>
+
+        <button id="nextBtn" class="nav" aria-label="后一天">→</button>
+      </section>
+
+      <div class="toolbar">
+        <div class="tools-left">
+          <button id="todayBtn" class="ghost">回到今天</button>
+
+          <label class="picker">
+            <span class="picker-label">选日期</span>
+            <input type="date" id="datePicker" />
+          </label>
+        </div>
+        <span class="tip">试试：键盘 ← → 也能切换</span>
+      </div>
+
+      <section id="list" class="list" aria-live="polite"></section>
+    </main>
+
+    <footer>
+      <p>数据仅供学习参考 · 软件工程专业导论课程作业</p>
+      <p class="muted">HTML / CSS / JavaScript · 部署于 GitHub Pages</p>
+      <p class="muted">已收录 <span id="total">0</span> 条历史事件</p>
+    </footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
