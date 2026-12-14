@@ -248,7 +248,7 @@ footer p { margin: 2px 0; }
 
 .picker-label { font-size: 13px; color: var(--muted); }
 
-.picker input[type="date"] {
+.picker select {
   border: none;
   background: transparent;
   font-family: inherit;
@@ -256,9 +256,16 @@ footer p { margin: 2px 0; }
   color: var(--ink);
   outline: none;
   cursor: pointer;
+  padding: 2px 2px;
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: center;
 }
 
-.picker input[type="date"]::-webkit-calendar-picker-indicator {
-  cursor: pointer;
-  opacity: 0.55;
+.picker select:hover { color: var(--accent); }
+
+.picker .caret {
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: -4px;
 }

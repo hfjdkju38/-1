@@ -1,19 +1,13 @@
-// 往年今日 · 交互逻辑
+// 往年今日 · 交互逻辑（只按“月 / 日”选择，不涉及年份）
+
+const BASE_YEAR = 2024;      // 闰年，保证 2 月 29 日可选
 
 const state = {
-  date: new Date(),          // 当前查看的日期
+  date: new Date(),          // 只用到月、日
 };
 
 const $ = (sel) => document.querySelector(sel);
 const WEEK = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
-
-function pad(n) {
-  return String(n).padStart(2, "0");
-}
-
-function toISO(d) {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 function fmtDate(d) {
   return `${d.getMonth() + 1} 月 ${d.getDate()} 日`;
@@ -21,6 +15,10 @@ function fmtDate(d) {
 
 function sameDay(a, b) {
   return a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+function daysInMonth(m) {
+  return new Date(BASE_YEAR, m, 0).getDate();   // m 是 1~12
 }
 
 function shift(days) {
@@ -35,6 +33,29 @@ function setDate(d) {
   render();
 }
 
+/* ---------- 下拉框----------- */
+
+function fillMonths() {
+  const sel = $("#monthSel");
+  sel.innerHTML = "";
+  for (let m = 1; m <= 12; m++) {
+    sel.add(new Option(`${m} 月`, String(m)));
+  }
+}
+
+function fillDays(m, keep) {
+  const sel = $("#daySel");
+  sel.innerHTML = "";
+  const n = daysInMonth(m);
+  for (let d = 1; d <= n; d++) {
+    sel.add(new Option(`${d} 日`, String(d)));
+  }
+  const want = Math.min(keep || 1, n);
+  sel.value = String(want);
+}
+
+/* ---------- 渲染 ---------- */
+
 function tagClass(c) {
   const map = {
     "政治": "tag-politics",
@@ -48,11 +69,11 @@ function tagClass(c) {
   return map[c] || "tag-society";
 }
 
-// 找离当前日期最近、且有事件的那一天
+// 找离当前月日最近、且有事件的那一天
 function nearestDay(m, d) {
   for (let off = 1; off <= 60; off++) {
     for (const sign of [-1, 1]) {
-      const dt = new Date(2000, m - 1, d + sign * off);   // 用闰年作基准
+      const dt = new Date(BASE_YEAR, m - 1, d + sign * off);
       const mm = dt.getMonth() + 1;
       const dd = dt.getDate();
       const ev = EVENTS.filter((e) => e.m === mm && e.d === dd);
@@ -88,11 +109,13 @@ function render() {
   $("#total").textContent = EVENTS.length;
   $("#dateText").textContent = fmtDate(state.date);
   $("#weekText").textContent = WEEK[state.date.getDay()];
-  $("#datePicker").value = toISO(state.date);
+
+  // 同步下拉框
+  $("#monthSel").value = String(m);
+  fillDays(m, d);
 
   const isToday = sameDay(state.date, new Date());
   $("#todayHint").textContent = isToday ? "今天" : "";
-  $("#todayHint").classList.toggle("is-today", isToday);
   $("#todayHint").style.display = isToday ? "inline-block" : "none";
 
   const list = EVENTS.filter((e) => e.m === m && e.d === d).sort((a, b) => a.y - b.y);
@@ -115,9 +138,7 @@ function render() {
         <button id="jumpBtn" class="ghost">跳到 ${near.m} 月 ${near.d} 日</button>
       </div>`;
     $("#jumpBtn").addEventListener("click", () => {
-      const nd = new Date(state.date);
-      nd.setMonth(near.m - 1, near.d);
-      setDate(nd);
+      setDate(new Date(BASE_YEAR, near.m - 1, near.d));
     });
 
     renderCards(near.ev, 2);
@@ -129,22 +150,30 @@ function render() {
   $("#count").textContent = `共 ${list.length} 条`;
 }
 
+/* ---------- 初始化 ---------- */
+
 document.addEventListener("DOMContentLoaded", () => {
+  fillMonths();
+
   $("#prevBtn").addEventListener("click", () => shift(-1));
   $("#nextBtn").addEventListener("click", () => shift(1));
   $("#todayBtn").addEventListener("click", () => setDate(new Date()));
 
-  // 日期选择器
-  $("#datePicker").addEventListener("change", (e) => {
-    const v = e.target.value;                 // "2026-12-14"
-    if (!v) return;
-    const [y, mm, dd] = v.split("-").map(Number);
-    if (!y || !mm || !dd) return;
-    setDate(new Date(y, mm - 1, dd));
+  // 改月份：保持当前“日”，超出该月天数就取月底
+  $("#monthSel").addEventListener("change", (e) => {
+    const m = Number(e.target.value);
+    const d = Math.min(state.date.getDate(), daysInMonth(m));
+    setDate(new Date(BASE_YEAR, m - 1, d));
+  });
+
+  // 改日
+  $("#daySel").addEventListener("change", (e) => {
+    const d = Number(e.target.value);
+    setDate(new Date(BASE_YEAR, state.date.getMonth(), d));
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.target.tagName === "INPUT") return;  // 输入日期时不抢键盘
+    if (e.target.tagName === "SELECT") return;
     if (e.key === "ArrowLeft") shift(-1);
     if (e.key === "ArrowRight") shift(1);
   });

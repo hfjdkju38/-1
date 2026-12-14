@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>往年今日 · 历史大事</title>
-  <meta name="description" content="查看历史上的今天发生过什么，可任选日期。" />
+  <meta name="description" content="查看历史上的今天发生过什么，可按月日选择。" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -37,10 +37,11 @@
         <div class="tools-left">
           <button id="todayBtn" class="ghost">回到今天</button>
 
-          <label class="picker">
-            <span class="picker-label">选日期</span>
-            <input type="date" id="datePicker" />
-          </label>
+          <div class="picker">
+            <span class="picker-label">选择日期</span>
+            <select id="monthSel" aria-label="月"></select><span class="caret">▾</span>
+            <select id="daySel" aria-label="日"></select><span class="caret">▾</span>
+          </div>
         </div>
         <span class="tip">试试：键盘 ← → 也能切换</span>
       </div>
